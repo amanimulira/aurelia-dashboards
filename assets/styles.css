@@ -136,3 +136,43 @@ h1 { font-size: 27px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em;
   .kpi-row { grid-template-columns: repeat(2, 1fr); }
   .grid-2 { grid-template-columns: 1fr; }
 }
+
+/* ---------------- Interactivity ---------------- */
+.control.click { cursor: pointer; user-select: none; }
+.control.click:hover { border-color: #34435c; background: var(--panel-2); }
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
+  background: #0c111b; border: 1px solid var(--border-2); border-radius: 11px;
+  padding: 6px; min-width: 190px; box-shadow: 0 12px 30px rgba(0,0,0,.5);
+}
+.menu.left { right: auto; left: 0; }
+.menu-item {
+  padding: 8px 11px; border-radius: 7px; font-size: 13px; color: var(--ink-2);
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.menu-item:hover { background: rgba(255,255,255,.05); color: var(--ink); }
+.menu-item.on { color: var(--ink); }
+.menu-item.on::after { content: '✓'; color: var(--blue); font-size: 12px; }
+.hidden { display: none !important; }
+
+.mini-select.click { cursor: pointer; }
+.mini-select.click:hover { border-color: #34435c; color: var(--ink); }
+
+.bar-hit { fill: transparent; cursor: default; }
+.row-hl { fill: rgba(255,255,255,.04); rx: 6; opacity: 0; transition: opacity .1s; }
+.row-hit:hover + .row-hl, .row-hl.on { opacity: 1; }
+
+.tooltip {
+  position: fixed; z-index: 100; pointer-events: none; opacity: 0;
+  background: #0a0e16; border: 1px solid var(--border-2); border-radius: 9px;
+  padding: 9px 11px; font-size: 12px; color: var(--ink); max-width: 260px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.55); transition: opacity .08s; line-height: 1.5;
+}
+.tooltip .tt-title { font-weight: 700; margin-bottom: 3px; }
+.tooltip .tt-row { color: var(--ink-2); display: flex; gap: 10px; justify-content: space-between; }
+.tooltip .tt-row b { color: var(--ink); font-weight: 600; }
+.tooltip .tt-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+.fixed-tag { font-size: 10px; color: var(--ink-3); border: 1px solid var(--border-2); border-radius: 5px; padding: 1px 5px; margin-left: 7px; vertical-align: middle; }
+.loading { color: var(--ink-3); padding: 60px; font-size: 14px; }

@@ -14,15 +14,26 @@ revenue-based reporting to MMM-calibrated, profit-based measurement.
 | [Customer Lifetime Value](customer-lifetime-value.html) | Predicted LTV, LTV:CAC, payback, repeat rate, cohort-age value, blended CAC by channel |
 | [Total Commerce](total-commerce.html) | DTC + marketplace demand (Amazon, TikTok Shop) |
 
-The numbers are the corrected, internally consistent trailing-12-month figures
-from the reference build (revenue £4.8M, reported MER 3.4× / incremental 2.8×,
-Google Brand reported ROAS 14.6× → 6.3× incremental).
+**Interactive** — slice by date (trailing 12 months, last 90/30 days, all time)
+and by metric, with hover tooltips on every chart. KPIs and charts recompute in
+the browser from the exported marts. Reported/sales metrics respond to the date
+filter; MMM/incremental metrics are period-level (the trailing-12-month model)
+and are shown fixed, as they should be.
 
 ## Tech
 
-Zero dependencies — plain HTML, CSS and vanilla JS. Charts are inline SVG
-rendered from the data in `assets/app.js`; there is no build step. Deployed as
-static files via GitHub Pages.
+Zero runtime dependencies — plain HTML, CSS and vanilla JS. The dashboards load
+the marts as JSON from `data/*.json` and aggregate/slice client-side; charts are
+inline SVG. No build step. Deployed as static files via GitHub Pages.
+
+Refresh the data from the DuckDB warehouse:
+
+```bash
+python tools/export_data.py     # → data/{daily,sales,channel,cohort,meta}.json
+```
+
+(A production version would swap the JSON for DuckDB-WASM or a live warehouse
+connection behind the same UI.)
 
 ## Run locally
 
