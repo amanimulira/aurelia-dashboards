@@ -57,12 +57,19 @@ write("daily", rows(f"""
            orders, new_customers as new_cust
     from {M}mart_marketing_daily order by date_day, channel"""))
 
-# sales side: date-level revenue / contribution / orders / units
+# sales side: date x region x category (short keys keep the file small).
+# This is the grain that lets the UI slice revenue/margin by date, region and
+# category simultaneously.
 write("sales", rows(f"""
-    select order_date as date, round(sum(net_revenue),2) as net_rev,
-           round(sum(contribution_margin),2) as contribution,
-           count(distinct order_id) as orders, sum(units) as units
-    from {M}mart_sales_detail group by 1 order by 1"""))
+    select order_date as d, region as r, category as c,
+           round(sum(net_revenue),1) as rev,
+           round(sum(contribution_margin),1) as con,
+           count(distinct order_id) as o
+    from {M}mart_sales_detail group by 1,2,3 order by 1"""))
+
+# dimension lists for the slicers
+regions = [r[0] for r in con.execute(f"select distinct region from {M}dim_customer order by 1").fetchall()]
+categories = [r[0] for r in con.execute(f"select distinct category from {M}dim_product order by 1").fetchall()]
 
 # channel-grain MMM (period-level: not date-sliceable, by design)
 write("channel", rows(f"""
@@ -73,18 +80,22 @@ write("channel", rows(f"""
     from {M}mart_channel_performance cp
     left join {M}mart_mmm_results mr using (channel)"""))
 
-# cohort-grain LTV (customer grain aggregated to cohort x acquisition channel)
+# cohort-grain LTV (customer grain -> cohort x acquisition channel x region)
 write("cohort", rows(f"""
-    select cohort_month as cohort, acquisition_channel as channel, count(*) as new_cust,
-           round(avg(predicted_ltv),2) as pred_ltv,
-           round(avg(predicted_contribution_ltv),2) as pred_contrib_ltv,
-           round(avg(case when lifetime_orders>1 then 1.0 else 0 end),4) as repeat_rate,
-           round(avg(revenue_90d),2) as rev90, round(avg(revenue_180d),2) as rev180,
-           round(avg(revenue_365d),2) as rev365, round(avg(contribution_180d),2) as contrib180
-    from {M}fct_customer_ltv group by 1,2 order by 1,2"""))
+    select l.cohort_month as cohort, l.acquisition_channel as channel, c.region as region,
+           count(*) as new_cust,
+           round(avg(l.predicted_ltv),2) as pred_ltv,
+           round(avg(l.predicted_contribution_ltv),2) as pred_contrib_ltv,
+           round(avg(case when l.lifetime_orders>1 then 1.0 else 0 end),4) as repeat_rate,
+           round(avg(l.revenue_90d),2) as rev90, round(avg(l.revenue_180d),2) as rev180,
+           round(avg(l.revenue_365d),2) as rev365, round(avg(l.contribution_180d),2) as contrib180
+    from {M}fct_customer_ltv l
+    join {M}dim_customer c using (customer_id)
+    group by 1,2,3 order by 1,2"""))
 
 meta = con.execute(f"select min(order_date), max(order_date) from {M}mart_sales_detail").fetchone()
-write("meta", {"min_date": meta[0].isoformat()[:10], "max_date": meta[1].isoformat()[:10]})
+write("meta", {"min_date": meta[0].isoformat()[:10], "max_date": meta[1].isoformat()[:10],
+               "regions": regions, "categories": categories})
 
 con.close()
 print("Done.")

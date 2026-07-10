@@ -14,11 +14,17 @@ revenue-based reporting to MMM-calibrated, profit-based measurement.
 | [Customer Lifetime Value](customer-lifetime-value.html) | Predicted LTV, LTV:CAC, payback, repeat rate, cohort-age value, blended CAC by channel |
 | [Total Commerce](total-commerce.html) | DTC + marketplace demand (Amazon, TikTok Shop) |
 
-**Interactive** — slice by date (trailing 12 months, last 90/30 days, all time)
-and by metric, with hover tooltips on every chart. KPIs and charts recompute in
-the browser from the exported marts. Reported/sales metrics respond to the date
-filter; MMM/incremental metrics are period-level (the trailing-12-month model)
-and are shown fixed, as they should be.
+**Interactive & themeable** — light / dark mode, and live slicing by:
+
+- **Date** — quick ranges (T12M / 90d / 30d / all) plus any **year** or **month**
+- **Region** and **Category** (10 UK regions, 6 product categories)
+- **Metric** toggles per chart, with hover tooltips throughout
+
+KPIs and charts recompute in the browser from the exported marts. Sales metrics
+(revenue, margin, LTV, commerce) respond to region/category; **media & MMM
+metrics are channel/period-level** and are marked **"Network"** where a
+region/category filter can't honestly apply to them — because ad platforms don't
+report spend by your customers' region or by SKU. That honesty is the point.
 
 ## Tech
 
